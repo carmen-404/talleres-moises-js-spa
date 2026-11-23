@@ -498,3 +498,133 @@
 //     .querySelector("#listadoTipoNombre")
 //     .addEventListener("click", procesarBotonEditarComponente);
 // }
+
+
+// ====================PARTE CLIENTE ===========================
+
+var oGestionClientes = new GestionClientes();
+
+registrarEventosCliente();
+
+function registrarEventosCliente() {
+    document
+        .getElementById("mnuAltaCliente")
+        ?.addEventListener("click", mostrarFormularioCliente);
+    document
+        .getElementById("mnuListadoClientes")
+        ?.addEventListener("click", mostrarFormularioCliente);
+    document
+        .getElementById("mnuBuscarCliente")
+        ?.addEventListener("click", mostrarFormularioCliente);
+    document
+        .getElementById("mnuBorrarCliente")
+        ?.addEventListener("click", mostrarFormularioCliente);
+
+    if (typeof frmAltaCliente !== "undefined" && frmAltaCliente.btnAceptarAltaCliente) {
+        frmAltaCliente.btnAceptarAltaCliente.addEventListener("click", procesarAltaCliente);
+    }
+    if (typeof frmBuscarCliente !== "undefined" && frmBuscarCliente.btnBuscar) {
+        frmBuscarCliente.btnBuscar.addEventListener("click", procesarBuscarCliente);
+    }
+    if (typeof frmBorrarCliente !== "undefined" && frmBorrarCliente.btnBorrarCliente) {
+        frmBorrarCliente.btnBorrarCliente.addEventListener("click", procesarBorrarCliente);
+    }
+}
+
+function mostrarFormularioCliente(oEvento) {
+    let opcion = oEvento.target.id;
+
+    ocultarFormulariosCliente();
+
+    switch (opcion) {
+        case "mnuAltaCliente":
+            frmAltaCliente?.classList.remove("d-none");
+            break;
+        case "mnuListadoClientes":
+            procesarListadoCliente();
+            break;
+        case "mnuBuscarCliente":
+            frmBuscarCliente?.classList.remove("d-none");
+            break;
+        case "mnuBorrarCliente":
+            frmBorrarCliente?.classList.remove("d-none");
+            break;
+    }
+}
+
+function ocultarFormulariosCliente() {
+    if (typeof frmAltaCliente !== "undefined") frmAltaCliente.classList.add("d-none");
+    if (typeof frmBuscarCliente !== "undefined") frmBuscarCliente.classList.add("d-none");
+    if (typeof frmBorrarCliente !== "undefined") frmBorrarCliente.classList.add("d-none");
+}
+
+async function procesarAltaCliente(oEvento) {
+    if (oEvento) oEvento.preventDefault();
+
+    let nombre_completo = frmAltaCliente.txtNombreCompleto.value.trim();
+    let email = frmAltaCliente.txtEmail.value.trim();
+    let telefono = frmAltaCliente.txtTelefono.value.trim();
+    let id_cp = frmAltaCliente.lstCodigoPostal ? frmAltaCliente.lstCodigoPostal.value : null;
+
+    let respuesta = await oGestionClientes.crearCliente(
+        new Cliente(null, nombre_completo, telefono, email, id_cp)
+    );
+
+    alert(respuesta.mensaje);
+
+    if (respuesta.ok) {
+        frmAltaCliente.reset();
+        frmAltaCliente.classList.add("d-none");
+    }
+}
+
+async function procesarListadoCliente() {
+    let respuesta = await oGestionClientes.getCliente();
+
+    if (respuesta.ok) {
+        let contenedor = document.getElementById("listadoClientes") || document.getElementById("resultado");
+        if (contenedor) {
+            let html = "<table class='table table-striped'><thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>ID CP</th></tr></thead><tbody>";
+            for (let cliente of respuesta.datos) {
+                html += `<tr>
+                    <td>${cliente.id}</td>
+                    <td>${cliente.nombre_completo}</td>
+                    <td>${cliente.email}</td>
+                    <td>${cliente.telefono ?? ""}</td>
+                    <td>${cliente.id_cp ?? ""}</td>
+                </tr>`;
+            }
+            html += "</tbody></table>";
+            contenedor.innerHTML = html;
+        }
+    } else {
+        alert("No se han podido cargar los clientes: " + respuesta.mensaje);
+    }
+}
+
+async function procesarBuscarCliente(oEvento) {
+    if (oEvento) oEvento.preventDefault();
+
+    let id = frmBuscarCliente.txtIdCliente.value.trim();
+    let respuesta = await oGestionClientes.buscarCliente(id);
+
+    alert(respuesta.mensaje);
+
+    if (respuesta.ok) {
+        console.log(respuesta.datos);
+    }
+}
+
+async function procesarBorrarCliente(oEvento) {
+    if (oEvento) oEvento.preventDefault();
+
+    let id = frmBorrarCliente.txtIdCliente.value.trim();
+    let respuesta = await oGestionClientes.borrarCliente(id);
+
+    alert(respuesta.mensaje);
+
+    if (respuesta.ok) {
+        frmBorrarCliente.reset();
+        frmBorrarCliente.classList.add("d-none");
+    }
+}

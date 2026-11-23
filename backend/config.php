@@ -24,9 +24,21 @@ function obtenerConexion() {
     }
 }
 
-// Función para cerrar la conexión
 function cerrarConexion($conexion) {
     if ($conexion instanceof mysqli) {
         $conexion->close();
     }
+}
+
+function responder($datos, $ok, $mensaje, $conexion = null) {
+    header("Content-Type: application/json; charset=utf-8");
+
+    cerrarConexion($conexion);
+
+    echo json_encode([
+        "datos" => $datos,
+        "ok" => $ok,
+        "mensaje" => $mensaje
+    ]);
+    exit;
 }
